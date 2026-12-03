@@ -57,7 +57,7 @@ mode's, the kubeconfig carries that CA.
 
 The host checks your session, then forwards the request to the cluster as you:
 
-- **Through the cluster's agent.** Each cluster runs Rancher's `cattle-cluster-agent`, which
+- **Through the cluster's agent.** Each cluster runs `cattle-cluster-agent`, which
   dials the host and holds a tunnel open. Requests go down the tunnel to the API server, where
   the agent's service account impersonates you: user `hyve:<username>`, groups
   `hyve:<group>`. The cluster's own RBAC decides each request.
@@ -74,7 +74,7 @@ cluster, verb, path and status), unless the chart's `host.auditLog` is off.
 
 ## The management cluster
 
-The management cluster is `local`, as in Rancher. hyve's own commands reach it through
+The management cluster is `local`. hyve's own commands reach it through
 `<host>/k8s/clusters/local`, as you. For kubectl:
 
 ```bash

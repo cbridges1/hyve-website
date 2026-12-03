@@ -42,11 +42,10 @@ cluster, so `kubectl`, GitOps and the UI all see the same thing the CLI does.
 
 ## On each child cluster
 
-- **`cattle-cluster-agent`**, Rancher's own agent (`rancher/rancher-agent`, pinned to a
+- **`cattle-cluster-agent`** (the published `rancher/rancher-agent` image, pinned to a
   version hyve is tested against). hyve-controller installs it once the cluster is up. It dials
   the host and holds a tunnel open, so the host can reach the cluster's API server even when
-  nothing can connect to the cluster. It runs with Rancher's multi-cluster management features
-  off: it only holds the tunnel.
+  nothing can connect to the cluster. Its other features are off: it only holds the tunnel.
 - **fleet-agent**, installed by Fleet. It reaches Fleet through the host's
   `/k8s/clusters/local`, so the host is the only address a child needs.
 - **Its [Deployments](/docs/concepts/deployments)**: those aimed at its template, class,

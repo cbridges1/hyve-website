@@ -38,20 +38,8 @@ hyve is that part, and only that part.
 - **Secrets** are plain Kubernetes Secrets. A Deployment names the Secrets it needs and Fleet
   copies them to its clusters. hyve holds no secret values, so fill them however you already
   do (an operator, sealed secrets, `kubectl`).
-- **The agent on each cluster** is Rancher's own `cattle-cluster-agent`, pinned to a tested
-  version. hyve serves the small part of Rancher's server the agent needs.
-
-## Compared with Rancher
-
-hyve covers what Rancher's cluster management does for Cluster API clusters: one place to
-sign in, a proxy to every cluster, role bindings per cluster and per environment, and Fleet
-for delivery. It doesn't have Rancher's other products (its own provisioning, projects,
-monitoring and logging apps, the app catalog). It's much smaller: hyve-controller and the
-host together use tens of megabytes.
-
-If you run Rancher today with Turtles for Cluster API, `hyve install --replace-rancher`
-moves a cluster over while Fleet and Cluster API keep running
-([Replacing Rancher](/docs/running/replacing-rancher)).
+- **The agent on each cluster** is the published `cattle-cluster-agent`, pinned to a tested
+  version. hyve serves the small part of the server API the agent needs.
 
 ## One model, two ways to run
 

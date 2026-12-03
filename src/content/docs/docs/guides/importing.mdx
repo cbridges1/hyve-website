@@ -29,7 +29,7 @@ What doesn't, and is reported:
 | Not converted | Why, and what to do |
 |---|---|
 | templates for other drivers or modules | hyve builds clusters through Cluster API only; the template is skipped |
-| workflows and lifecycle hooks | hyve has none. Those that only registered the cluster with Rancher aren't needed (agents are installed automatically); turn the rest into [Deployments](/docs/concepts/deployments) |
+| workflows and lifecycle hooks | hyve has none. Those that only installed a cluster agent aren't needed (agents are installed automatically); turn the rest into [Deployments](/docs/concepts/deployments) |
 | locks on things that aren't variables (version, worker counts) | hyve locks ClusterClass variables, and `kubernetesVersion`; add that lock by hand if you want it |
 | management-cluster params (`management`, `mgmt_kubeconfig`, `kind_cluster`, `providers`, `capi_version`, `init_env`, `cluster_class_path`) | the management cluster is the one hyve runs on; add providers with `hyve provider add` and apply ClusterClasses yourself |
 | `RANCHER_*` params | clusters get their agents automatically |

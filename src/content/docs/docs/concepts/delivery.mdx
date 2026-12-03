@@ -14,13 +14,13 @@ Normally each cluster runs two agents that connect *out* to the management side:
 
 - **fleet-agent**, which CAAPF installs when it registers the cluster with Fleet. It reads the
   cluster's BundleDeployments, deploys them and reports their status.
-- **Rancher's `cattle-cluster-agent`**, which hyve-controller installs, pointed at the host
+- **`cattle-cluster-agent`**, which hyve-controller installs, pointed at the host
   endpoint. It holds a tunnel open to the host, and the host proxies the cluster's API through it
   at `<url>/k8s/clusters/<environment>.<name>`, as the signed-in user.
 
-hyve runs Rancher's published `rancher/rancher-agent` image, pinned to the version it's tested
-against (`v2.14.3`; the chart's `host.agentImage`). It serves the small part of Rancher's server
-the agent needs, so no Rancher is installed.
+hyve runs the published `rancher/rancher-agent` image, pinned to the version it's tested
+against (`v2.14.3`; the chart's `host.agentImage`). The host serves the small part of the
+server API the agent needs, so nothing else is installed for it.
 
 hyve-controller installs `cattle-cluster-agent` only when the host has an address clusters can
 reach: `hyve install --host-url` (the chart's `host.agentURL`). When the host's certificate isn't

@@ -1,6 +1,6 @@
 ---
 title: Users and access
-description: hyve Users sign in to the host with a password or an identity provider. ClusterAccess grants them roles on clusters, applied the way Rancher applies its cluster role bindings.
+description: hyve Users sign in to the host with a password or an identity provider. ClusterAccess grants them roles on clusters and environments.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -47,7 +47,7 @@ The chart creates `admin` with a bootstrap password from the Secret `bootstrap-s
 `hyve-system` (key `bootstrapPassword`), which must be changed at first sign-in. If that Secret
 doesn't exist, the host generates a password and logs how to read it. `hyve:admin` is bound to
 `cluster-admin` on the management cluster, and is cluster-admin on every cluster hyve installs
-its agent on, as Rancher's admin is.
+its agent on.
 
 In [local mode](/docs/running/local-mode), the CLI keeps the local `admin`'s password and signs
 in as it without asking.
@@ -144,8 +144,7 @@ has all of them; it's bound to nobody by default, and `cluster-admin` already in
 ## ClusterAccess
 
 A `ClusterAccess` (`hyve.io/v1alpha1`) in an environment gives a user or a group a role on one
-cluster, or on every cluster in the environment, now and later. It's hyve's version of Rancher's
-`ClusterRoleTemplateBinding`.
+cluster, or on every cluster in the environment, now and later.
 
 ```yaml
 apiVersion: hyve.io/v1alpha1
@@ -162,7 +161,7 @@ spec:
 | Role | On the cluster | On the management cluster |
 |---|---|---|
 | `owner` | Everything (`*` on everything). | Get, watch, update, patch and delete its CAPI `Cluster`. |
-| `member` | See the cluster's nodes, storage classes, CRDs, ingress classes, metrics and events, and create namespaces of their own, as Rancher's Cluster Member can. Workloads need a namespace role. | Get and watch its CAPI `Cluster`. |
+| `member` | See the cluster's nodes, storage classes, CRDs, ingress classes, metrics and events, and create namespaces of their own. Workloads need a namespace role. | Get and watch its CAPI `Cluster`. |
 | `read-only` | Kubernetes' own `view`: read everything but Secrets. | Get and watch its CAPI `Cluster`. |
 
 For each cluster a grant covers, hyve-controller:
@@ -231,7 +230,7 @@ anyone who can read the Deployment.
 <Aside>
 The host's service account can impersonate any user, since Kubernetes can't limit impersonation
 to names with a prefix. It only ever impersonates `hyve:` names built from a valid session.
-Trust the host as you would Rancher's server.
+Trust the host as you would anything that can act as every user.
 </Aside>
 
 ## Related

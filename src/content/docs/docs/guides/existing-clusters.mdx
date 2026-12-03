@@ -23,7 +23,7 @@ hyve cluster import lab -e dev --from-kubeconfig lab.yaml --template base
 
 hyve reaches the cluster with your kubeconfig: the current context, or `--from-kubeconfig` and
 `--from-context`. It then gives itself credentials of its own there: a ServiceAccount
-`kube-system/hyve-import` bound to `cluster-admin`, as Rancher's import does. So a kubeconfig
+`kube-system/hyve-import` bound to `cluster-admin`. So a kubeconfig
 that signs in by running a command (`aws`, `gcloud`) works, because it's only used once.
 
 In the environment, hyve makes a Cluster API `Cluster` whose infrastructure and control plane are

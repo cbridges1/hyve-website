@@ -62,7 +62,6 @@ export default defineConfig({
           items: [
             { label: 'Local mode', link: '/docs/running/local-mode' },
             { label: 'Standalone install', link: '/docs/running/standalone' },
-            { label: 'Replacing Rancher', link: '/docs/running/replacing-rancher' },
           ],
         },
         {

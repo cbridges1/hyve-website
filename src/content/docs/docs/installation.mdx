@@ -1,21 +1,28 @@
 ---
 title: Installation
-description: Build the hyve CLI and its image from source
+description: Install the hyve CLI from a release, or build it and its image from source
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+hyve is one binary: the CLI, hyve-controller and the host endpoint, with the web UI embedded.
 
-hyve is one binary: the CLI, hyve-controller and the host endpoint. The web UI is embedded in
-it when it's built.
+## Download a release
 
-<Aside type="caution" title="Build v2 from source">
-The hyve described on this site is the `v2` branch of
-[cbridges1/hyve](https://github.com/cbridges1/hyve), which has no release yet. Until it does,
-`go install github.com/cbridges1/hyve@latest` installs the old hyve (v1), and
-`go install github.com/cbridges1/hyve@v2` doesn't resolve. Build it from a checkout as below.
-</Aside>
+Each [release](https://github.com/cbridges1/hyve/releases) has archives for macOS, Linux and
+Windows (amd64 and arm64), and `checksums.txt`. Its image is `ghcr.io/cbridges1/hyve` at the
+same version, and the CLI uses it by default.
 
-## Prerequisites
+```bash
+VERSION=v1.0.0-rc.24   # the release you want
+OS=darwin ARCH=arm64   # or linux, amd64
+curl -LO https://github.com/cbridges1/hyve/releases/download/$VERSION/hyve_${OS}_${ARCH}.tar.gz
+tar xzf hyve_${OS}_${ARCH}.tar.gz hyve
+sudo install hyve /usr/local/bin/
+hyve --version
+```
+
+## Build from source
+
+### Prerequisites
 
 | Tool | For |
 |---|---|
@@ -25,10 +32,10 @@ The hyve described on this site is the `v2` branch of
 | Docker | local mode, and building hyve's image |
 | kubectl | optional; hyve doesn't need it, but you'll want it for the clusters you make |
 
-## Build the CLI
+### Build the CLI
 
 ```bash
-git clone -b v2 https://github.com/cbridges1/hyve.git
+git clone https://github.com/cbridges1/hyve.git
 cd hyve
 task ui      # builds the UI into internal/webui/dist (npm ci, npm run build in ui/)
 task build   # go build -o hyve .
@@ -43,7 +50,7 @@ hyve --version   # a build from source says "hyve dev"
 
 `task build` without `task ui` first gives a binary with no web UI.
 
-## Build the image
+### Build the image
 
 hyve-controller and the host run from hyve's image. A release uses its published image
 (`ghcr.io/cbridges1/hyve`). A build from source has none, so build one from the same checkout:
