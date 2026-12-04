@@ -39,7 +39,15 @@ password and sessions.
 | `provider`, `subject`, `email` | Set for a user from an identity provider (`provider: oidc`), which has no password. |
 
 Passwords are at least 12 characters (and at most 72 bytes, bcrypt's limit). Failed sign-ins
-are rate-limited per username and per client address.
+are rate-limited, each over 15 minutes, with a 15-minute lockout:
+
+- 5 for a user from one client address, so someone else's wrong guesses don't lock that user
+  out everywhere;
+- 50 for a user from any address;
+- 20 from one client address.
+
+Behind a proxy, set [`host.trustedProxies`](/docs/running/standalone#behind-a-proxy-hosttrustedproxies)
+so the host sees each client's own address.
 
 ### The admin
 
