@@ -76,6 +76,25 @@ hyve install --host-url https://hyve.example.com -f values.yaml
 The host doesn't need any SSO or authentication proxy in front of it: it does its own
 sign-in, and agents can't get past one.
 
+### Behind a proxy: `host.trustedProxies`
+
+Failed sign-ins are limited per client address. Behind an ingress controller or a tunnel's
+connector, every request reaches the host from the proxy's address, so without more
+configuration all your users count as one client. List the proxy's addresses (or CIDRs) in
+`host.trustedProxies` and the host takes each client's address from `X-Forwarded-For`
+instead:
+
+```yaml
+# values.yaml
+host:
+  trustedProxies:
+    - 10.42.0.0/16   # the pod network, for an ingress controller or connector running in the cluster
+```
+
+The host believes `X-Forwarded-For` only from those addresses, and takes the nearest address
+in it that isn't one of them. List only proxies you run: anything listed can claim to be any
+client.
+
 ## Sign in as admin
 
 <Steps>
@@ -128,6 +147,7 @@ with `-f` are merged over what the flags set. The ones most worth knowing:
 | `host.sessionTTL` | `16h` | how long a sign-in lasts unused: each use extends it |
 | `host.sessionMaxAge` | `720h` | the longest a sign-in lasts, however much it's used |
 | `host.adminEmail` | unset | the `admin` user's email address, set when it has none (`hyve install --admin-email`) |
+| `host.trustedProxies` | `[]` | addresses or CIDRs of proxies in front of the host whose `X-Forwarded-For` is believed, so sign-in limits see each client's own address ([above](#behind-a-proxy-hosttrustedproxies)) |
 | `host.auditLog` | `true` | one JSON line on the host's stdout per request it proxies to a cluster: who, which cluster, verb, path and status |
 | `host.agentImage` | `rancher/rancher-agent:v2.14.3` | the `cattle-cluster-agent` image hyve is tested against |
 | `host.shell.image` | `rancher/shell:v0.8.2` | the UI's kubectl shell; empty turns it off |

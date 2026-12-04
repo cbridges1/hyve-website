@@ -29,7 +29,7 @@ export default defineConfig({
     icon(),
     starlight({
       title: 'Hyve',
-      description: 'Kubernetes clusters from templates, on Cluster API and Fleet',
+      description: 'Build Kubernetes clusters, deliver apps, control access: on Cluster API and Fleet',
       favicon: '/favicon.svg',
       logo: {
         light: '/src/assets/logo-light.svg',
