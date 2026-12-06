@@ -1,18 +1,29 @@
 ---
 title: Installation
-description: Install the hyve CLI from a release, or build it and its image from source
+description: Install the hyve CLI with Homebrew or from a release, or build it and its image from source
 ---
 
 hyve is one binary: the CLI, hyve-controller and the host endpoint, with the web UI embedded.
 
+## Homebrew
+
+On macOS and Linux, install it from the `cbridges1/tap` tap:
+
+```bash
+brew install cbridges1/tap/hyve
+hyve --version
+```
+
+`brew upgrade hyve` moves to each new release. Release candidates aren't published to the tap.
+
 ## Download a release
 
-Each [release](https://github.com/cbridges1/hyve/releases) has archives for macOS, Linux and
-Windows (amd64 and arm64), and `checksums.txt`. Its image is `ghcr.io/cbridges1/hyve` at the
+Each [release](https://github.com/cbridges1/hyve/releases) has archives for macOS and Linux
+(amd64 and arm64) and Windows (amd64), and `checksums.txt`. Its image is `ghcr.io/cbridges1/hyve` at the
 same version, and the CLI uses it by default.
 
 ```bash
-VERSION=v1.0.0-rc.24   # the release you want
+VERSION=v1.0.0         # the release you want
 OS=darwin ARCH=arm64   # or linux, amd64
 curl -LO https://github.com/cbridges1/hyve/releases/download/$VERSION/hyve_${OS}_${ARCH}.tar.gz
 tar xzf hyve_${OS}_${ARCH}.tar.gz hyve
