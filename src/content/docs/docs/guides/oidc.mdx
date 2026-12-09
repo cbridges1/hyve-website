@@ -18,7 +18,13 @@ admin.
 - The sign-in page shows **Sign in with &lt;provider&gt;** next to the password form. The browser
   goes to the provider, and comes back to `<host>/v1-public/oidc/callback`, where the host
   makes a session as it does for a password.
-- **A `User` is created on first sign-in**, with no password. Its name comes from the ID
+- **A password user becomes the provider's user** when someone signs in with their email
+  address: same name, groups and access. Their password is removed and the sessions it started
+  end, so from then on they sign in through the provider only. hyve refuses the sign-in instead
+  when the provider says it hasn't verified the address (`email_verified: false`), when more than
+  one User has the address, or when the User with it is a service user or another provider
+  identity's.
+- **Otherwise a `User` is created on first sign-in**, with no password. Its name comes from the ID
   token's `preferred_username` claim (or the one you choose), else the part of the email before
   the `@`, made into a valid name. If the name is taken, by a password user or by someone else
   from the provider, it gets a number (`alice-2`): two people never share a User.
@@ -95,6 +101,8 @@ Under `auth.oidc` in the chart:
 | `allowedGroups` | `[]` | admit only users in at least one of these groups |
 
 And `auth.passwords` (default `true`): username and password sign-in for hyve's own Users.
+`false` turns it off for good; otherwise an admin can turn it off and on again on the **Settings**
+page (**Single sign-on only**).
 
 Without `allowedDomains` or `allowedGroups`, anyone the provider signs in gets a User. They can
 do nothing until something grants them access, but limit sign-in to your organization if the
@@ -114,8 +122,11 @@ kubectl create clusterrolebinding hyve-admins-sso --clusterrole cluster-admin --
 
 `hyve-user-admin` is a narrower role, for managing Users only.
 
-Turn passwords off (`auth.passwords: false`) only once an admin can sign in through the
-provider: the bootstrap admin signs in with a password.
+Turn passwords off only once an admin can sign in through the provider: the bootstrap admin
+signs in with a password. The Settings page checks this for you: only someone signed in through
+the provider can turn passwords off there. Set the bootstrap admin's email to your address at the
+provider, and your first sign-in through it makes `admin` your account. With passwords off,
+invitations and password resets are off too.
 
 ## Examples
 

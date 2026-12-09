@@ -37,6 +37,7 @@ password and sessions.
 | `disabled` | It can't sign in, and its existing sessions stop working within 30 seconds. |
 | `mustChangePassword` | The next sign-in changes the password before it gets a session. Set on the bootstrap admin, and by `hyve user create` unless `--no-password-change`. |
 | `provider`, `subject`, `email` | Set for a user from an identity provider (`provider: oidc`), which has no password. |
+| `email` | Where password resets and account emails go; it also signs the user in, in place of the username, and links a password user to single sign-on. Each address belongs to one User (any case): hyve-controller refuses a second User with it. |
 
 Passwords are at least 12 characters (and at most 72 bytes, bcrypt's limit). Failed sign-ins
 are rate-limited, each over 15 minutes, with a 15-minute lockout:
