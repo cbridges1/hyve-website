@@ -36,6 +36,42 @@ admin.
 
 ## Set it up
 
+There are two ways, for the same settings:
+
+- **On the Settings page**, while hyve runs: see [below](#on-the-settings-page).
+- **In the install's values** (`auth.oidc`), so they're kept with the rest of your
+  configuration. These win: while they're set, the Settings page only shows them.
+
+### On the Settings page
+
+<Steps>
+
+1. Open **Settings** as an admin and find **Single sign-on**. Register its **Redirect URL** with
+   the provider, as a confidential OIDC client (authorization code flow), and note the issuer URL,
+   the client ID and the client secret.
+
+2. Enter them, tick **Let users sign in through this provider** and save. hyve checks that the
+   provider answers first; the sign-in page has the button at once.
+
+3. Sign in through it in a private window before you sign out, then [grant access](/docs/concepts/access)
+   to the provider's groups.
+
+</Steps>
+
+The settings are kept in the `hyve-sso` Secret in hyve's namespace; who may get and update that
+Secret may read and change them. So that a mistake can't lock you out, changing a provider that's
+on takes an account with a password, and password sign-in being on. If you're locked out anyway,
+turn the provider off with `kubectl`, which also turns passwords back on:
+
+```bash
+kubectl -n hyve-system patch secret hyve-sso --type merge -p '{"stringData":{"enabled":"false"}}'
+```
+
+To move a provider from the install's values to the Settings page, remove `auth.oidc`, re-run the
+install, and enter the same issuer on the page: users keep their accounts.
+
+### In the install's values
+
 <Steps>
 
 1. **Register hyve with the provider** as a confidential OIDC client (authorization code flow)
