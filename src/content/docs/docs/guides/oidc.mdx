@@ -61,11 +61,7 @@ There are two ways, for the same settings:
 The settings are kept in the `hyve-sso` Secret in hyve's namespace; who may get and update that
 Secret may read and change them. So that a mistake can't lock you out, changing a provider that's
 on takes an account with a password, and password sign-in being on. If you're locked out anyway,
-turn the provider off with `kubectl`, which also turns passwords back on:
-
-```bash
-kubectl -n hyve-system patch secret hyve-sso --type merge -p '{"stringData":{"enabled":"false"}}'
-```
+see [Getting back in without single sign-on](#getting-back-in-without-single-sign-on).
 
 To move a provider from the install's values to the Settings page, remove `auth.oidc`, re-run the
 install, and enter the same issuer on the page: users keep their accounts.
@@ -138,7 +134,8 @@ Under `auth.oidc` in the chart:
 
 And `auth.passwords` (default `true`): username and password sign-in for hyve's own Users.
 `false` turns it off for good; otherwise an admin can turn it off and on again on the **Settings**
-page (**Single sign-on only**).
+page (**Single sign-on only**). To undo either when you can't sign in, see
+[Getting back in without single sign-on](#getting-back-in-without-single-sign-on).
 
 Without `allowedDomains` or `allowedGroups`, anyone the provider signs in gets a User. They can
 do nothing until something grants them access, but limit sign-in to your organization if the
@@ -163,6 +160,62 @@ signs in with a password. The Settings page checks this for you: only someone si
 the provider can turn passwords off there. Set the bootstrap admin's email to your address at the
 provider, and your first sign-in through it makes `admin` your account. With passwords off,
 invitations and password resets are off too.
+
+Linking `admin` removes its password, so if the provider is ever down, you may have no password to
+fall back on. To keep one, leave `admin` with no email address, so it's never linked, and make your
+own User an admin as above.
+
+## Getting back in without single sign-on
+
+While you can still sign in, turn **Single sign-on only** off on the **Settings** page. If the
+provider is down or misconfigured, you need `kubectl` access to the management cluster that doesn't
+go through hyve: a kubeconfig from `hyve login` won't do.
+
+<Steps>
+
+1. **Turn passwords back on.** If they were turned off on the Settings page, delete the Secret
+   that says so:
+
+   ```bash
+   kubectl -n hyve-system delete secret hyve-signin
+   ```
+
+   It takes effect at once and leaves the provider set up. If they were turned off by the install,
+   set `auth.passwords` to `true` in its values and re-run it.
+
+2. **Check that `admin` has a password.** Linking a User to the provider removes its password:
+
+   ```bash
+   kubectl -n hyve-system get secret hyve-password-admin
+   ```
+
+   If that finds it, sign in as `admin` with that password. If it says `NotFound`, make one of 12
+   to 72 characters (`htpasswd` is in the `apache2-utils` or `httpd-tools` package, and comes with
+   macOS):
+
+   ```bash
+   HASH=$(htpasswd -nBC 12 admin | cut -d: -f2)
+   kubectl -n hyve-system create secret generic hyve-password-admin --from-literal=hash="$HASH"
+   ```
+
+   If you've forgotten the password, delete that Secret first. `admin` stays linked to the
+   provider, so both ways of signing in work.
+
+3. **Sign in as `admin`** with the password, and fix the provider.
+
+</Steps>
+
+If `admin` has been disabled, enable it too:
+
+```bash
+kubectl patch users.hyve.io admin --type merge -p '{"spec":{"disabled":false}}'
+```
+
+To turn off a provider that was set up on the Settings page, which also turns passwords back on:
+
+```bash
+kubectl -n hyve-system patch secret hyve-sso --type merge -p '{"stringData":{"enabled":"false"}}'
+```
 
 ## Examples
 
