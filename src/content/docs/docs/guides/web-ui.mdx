@@ -51,9 +51,18 @@ kind the cluster serves can be listed at `/list/<type>` and edited as YAML; that
 manage what has no form of its own.
 
 Each cluster's page has three tabs: **Overview** (a resource monitor, then its fields,
-conditions, variables, size and expiry), **Deployments** (each Deployment that reaches it, why, and its state there; **Deploy to
-this cluster** and **Deploy to every *template* cluster**; and the Secrets its Cluster API
-provider and its environment's Deployments need) and **Explorer**.
+conditions, variables, size and expiry), **Deployments** and **Explorer**.
+
+The **Deployments** tab lists what runs on the cluster, one row per app. An app is one Fleet
+bundle: one per `fleet.yaml` of a git Deployment, or a Helm or manifests Deployment's one. Apps
+are grouped under the Deployment they came from, with why it reaches the cluster. Each row shows
+the app's namespaces, how many objects it applied and how many aren't ready, its state there,
+and the addresses it can be opened at. Those come from its Ingresses' hosts, its HTTPRoutes'
+hostnames, and any object that puts a URL in its status, as a tunnel operator's public resource
+does. Open a row to see each object. Search by app, object or address, or choose **Needs
+attention** to see only apps that aren't ready. Below the apps are **Deploy to this cluster**,
+**Deploy to every *template* cluster**, and the Secrets its Cluster API provider and its
+environment's Deployments need.
 
 The resource monitor, on each cluster's page and the host's (**local**), reads the cluster every
 15 seconds while the page is in view: CPU, memory and pods as gauges of what's used, requested
