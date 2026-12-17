@@ -133,8 +133,9 @@ Under `auth.oidc` in the chart:
 | `allowedGroups` | `[]` | admit only users in at least one of these groups |
 
 And `auth.passwords` (default `true`): username and password sign-in for hyve's own Users.
-`false` turns it off for good; otherwise an admin can turn it off and on again on the **Settings**
-page (**Single sign-on only**). To undo either when you can't sign in, see
+`false` turns it off while single sign-on is set up. Either way, an admin can turn it off and on
+again on the **Settings** page (**Single sign-on only**), and **Use the install's** goes back to
+`auth.passwords`. To undo either when you can't sign in, see
 [Getting back in without single sign-on](#getting-back-in-without-single-sign-on).
 
 Without `allowedDomains` or `allowedGroups`, anyone the provider signs in gets a User. They can
@@ -173,15 +174,15 @@ go through hyve: a kubeconfig from `hyve login` won't do.
 
 <Steps>
 
-1. **Turn passwords back on.** If they were turned off on the Settings page, delete the Secret
-   that says so:
+1. **Turn passwords back on**, whether the Settings page or the install turned them off, by
+   saving the page's setting as on:
 
    ```bash
-   kubectl -n hyve-system delete secret hyve-signin
+   kubectl -n hyve-system create secret generic hyve-signin --from-literal=passwords=true \
+     --dry-run=client -o yaml | kubectl apply -f -
    ```
 
-   It takes effect at once and leaves the provider set up. If they were turned off by the install,
-   set `auth.passwords` to `true` in its values and re-run it.
+   It takes effect at once and leaves the provider set up.
 
 2. **Check that `admin` has a password.** Linking a User to the provider removes its password:
 

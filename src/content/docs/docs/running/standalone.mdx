@@ -142,7 +142,7 @@ with `-f` are merged over what the flags set. The ones most worth knowing:
 | Value | Default | |
 |---|---|---|
 | `ui.enabled` | `true` | the web UI, served by the host at `/` |
-| `auth.passwords` | `true` | username and password sign-in; turn it off only with `auth.oidc` set |
+| `auth.passwords` | `true` | username and password sign-in; `false` counts only while single sign-on is set up |
 | `auth.oidc.issuer`, `.clientID`, `.clientSecret` | unset | single sign-in through an OpenID Connect provider ([guide](/docs/guides/oidc)) |
 | `host.sessionTTL` | `16h` | how long a sign-in lasts unused: each use extends it |
 | `host.sessionMaxAge` | `720h` | the longest a sign-in lasts, however much it's used |
@@ -159,6 +159,30 @@ with `-f` are merged over what the flags set. The ones most worth knowing:
 | `image.repository`, `.tag` | `ghcr.io/cbridges1/hyve`, this hyve's version | also set by `--image` |
 
 `--namespace` (default `hyve-system`) puts hyve's own components in another namespace.
+
+## Settings that change without reinstalling
+
+Some of these values are also on the UI's **Settings** page, where an admin can change them
+while hyve runs. The install's values are the defaults: a change on the page wins until **Use
+the install's** puts it back, and re-running the install changes every setting nobody changed on
+the page. So you can install with the exact values you want, and still change them later without
+a redeploy.
+
+| On the page | Value | |
+|---|---|---|
+| Sign-in: **Single sign-on only** | `auth.passwords` | counts only while single sign-on is set up |
+| Sessions | `host.sessionTTL`, `host.sessionMaxAge` | new lengths count at a session's next use |
+| Host | `host.auditLog`, `host.shell.image`, `host.trustedProxies` | count at once |
+| Agents and controller | `host.agentURL`, `host.agentImage`, `controller.fleetCopyDownstream`, `controller.lazyProviders` | the controller restarts to apply them, in a few seconds |
+
+A new public URL (`host.agentURL`) has to answer as a hyve host before it's saved: child clusters'
+agents connect there, and single sign-on and email links go there.
+
+The install's values are in the `hyve-settings-install` ConfigMap and the page's in the
+`hyve-settings` Secret, both in hyve's namespace; passwords on or off is in `hyve-signin`.
+Who may change them is who may update those Secrets (admins). Values that need a new pod, such
+as the image, replicas, TLS and the Service, stay install-only. Single sign-on and email are on
+the page too ([guide](/docs/guides/oidc)).
 
 ## One hyve per cluster
 
